@@ -17,7 +17,7 @@ The spoken word count is about 260 words. At a calm 140 words/min that is about 
 
 ## Recording checklist
 - [ ] Reload the page before recording so it starts at the default state (Tokyo/Chicago, world map view).
-- [ ] Use the **public** website URL, not localhost, so the final card shows the real link.
+- [ ] Record from the public site, https://yiboooooooo.github.io/csc316-city-home/, not localhost.
 - [ ] Move the mouse slowly; pause about 1 second after each click so viewers can follow.
 - [ ] Check the length: **no longer than 2:00**.
 - [ ] Check the sound on headphones before you submit.

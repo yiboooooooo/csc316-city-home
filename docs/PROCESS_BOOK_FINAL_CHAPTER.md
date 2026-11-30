@@ -8,8 +8,8 @@
 
 **Team (all active members):** Xuanang Ren (ang.ren@mail.utoronto.ca), Yibo Sun (yibos.sun@mail.utoronto.ca), Harris Ahmed (harriss.ahmed@mail.utoronto.ca)
 
-**Public website:** [GITHUB PAGES URL]
-**Code repository:** https://github.com/JanosRenAI/csc316-city-home
+**Public website:** https://yiboooooooo.github.io/csc316-city-home/
+**Code repository:** https://github.com/yiboooooooo/csc316-city-home (continues the M7 team repository JanosRenAI/csc316-city-home with its full history)
 **Video:** [FILE NAME IN ZIP, OR GOOGLE DRIVE LINK]
 
 ### Audience, message and hook (unchanged from M6)
@@ -28,7 +28,7 @@
 | Figure 2 | Country chosen from a dropdown | Also click a row; selection is shared with the map | Linked selection |
 | "Next in the prototype" drafts | Three static drafts (ranking, centre/outside, rent peers) | All three implemented as interactive views in a new "Your shortlist" section driven by one shared city picker | Completes the M4/M7 plan (map, ranking, country comparison, peers, centre/outside) |
 | Credits | Source link only | Authors in the header and footer; a "Sources and credits" note (Numbeo/Kaggle, GeoNames, Natural Earth) | Rubric: data sources and authors clearly identified |
-| Deployment | Local only | GitHub Pages via a GitHub Actions workflow | Public website requirement |
+| Deployment | Local only | Public on GitHub Pages: https://yiboooooooo.github.io/csc316-city-home/ (auto-deploys on push) | Public website requirement |
 
 **Screenshots:** [INSERT BEFORE (M7) AND AFTER (FINAL) SCREENSHOTS OF EACH SECTION]
 
@@ -80,4 +80,4 @@
 - [ ] The M4 section says its discussion and votes are **simulated**. Replace them with the team's real votes, or keep the clear "simulated" label and explain why.
 - [ ] Rename the document title from "Milestone 2: Map" to the project title.
 - [ ] Make sure M5 and M8 sections exist.
-- [ ] Add the public website link at the top of the book.
+- [ ] Add the public website link (https://yiboooooooo.github.io/csc316-city-home/) at the top of the book.

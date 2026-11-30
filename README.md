@@ -4,7 +4,8 @@ CSC316 team project by **Xuanang Ren, Yibo Sun and Harris Ahmed**.
 
 A Svelte + D3 data story about renting and buying relative to local income, for people who may rent in a new city first and hope to buy later.
 
-- **Live website:** [ADD GITHUB PAGES URL AFTER FIRST DEPLOY]
+- **Live website:** https://yiboooooooo.github.io/csc316-city-home/
+- **Code:** https://github.com/yiboooooooo/csc316-city-home (this repo; it continues the team's M7 repository, JanosRenAI/csc316-city-home, with full history)
 - **Video (2 min):** [FILE NAME IN THE ZIP, OR GOOGLE DRIVE LINK]
 - **Process book:** `ProcessBook.pdf` in the submission ZIP (source: Google Doc linked below)
 
@@ -54,7 +55,7 @@ Then open `http://localhost:8000`.
 
 ## Deploying (GitHub Pages)
 
-`.github/workflows/deploy.yml` builds the site and publishes `dist/` on every push to `main`. One-time setup by a repository admin: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site uses relative asset paths (`base: './'`), so it works under `https://<owner>.github.io/csc316-city-home/` without changes.
+`.github/workflows/deploy.yml` builds the site and publishes `dist/` to https://yiboooooooo.github.io/csc316-city-home/ on every push to `main` (Pages source: GitHub Actions, already enabled). The site uses relative asset paths (`base: './'`), so it works under `https://<owner>.github.io/csc316-city-home/` without changes.
 
 ## Building the submission ZIP
 
