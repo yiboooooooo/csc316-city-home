@@ -30,7 +30,10 @@
       "rent_burden": 39.754252649191294,
       "rent_outside_burden": 23.10234244283324,
       "purchase_multiple": 23.90737416341327,
-      "rent_reduction_pct": 41.887116715038545
+      "rent_reduction_pct": 41.887116715038545,
+      "lat": 35.6895,
+      "lon": 139.6917,
+      "iso_n3": "392"
     },
     {
       "rent_c": 1969.12,
@@ -44,7 +47,10 @@
       "rent_burden": 40.85743512280345,
       "rent_outside_burden": 30.140326051096693,
       "purchase_multiple": 5.443522032414219,
-      "rent_reduction_pct": 26.230498903063292
+      "rent_reduction_pct": 26.230498903063292,
+      "lat": 41.85,
+      "lon": -87.65,
+      "iso_n3": "840"
     }
   ],
   "canada": {
@@ -65,5 +71,6 @@
     "buy_spread": 3.4768727682659595,
     "buy_iqr_ratio": 2.1320294145720777
   },
+  "geocoded": 923,
   "checks": "All M6 reproduction assertions passed."
 }

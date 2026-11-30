@@ -7,6 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 RAW=ROOT/'data/raw/kaggle_cost_of_living_2022.csv'
 COLS=ROOT/'data/raw/kaggle_columns_2022.csv'
 OUT=ROOT/'public/data'; OUT.mkdir(parents=True,exist_ok=True)
+# Map coordinates come from scripts/geocode_cities.py (GeoNames, CC BY 4.0); they do not alter any indicator.
+COORDS={r['id']:r for r in csv.DictReader((ROOT/'data/reference/city_coords.csv').open())}
 lookup={r['kaggle_column']:r['column'] for r in csv.DictReader(COLS.open())}
 fields={'rent_c':'x48','rent_o':'x49','price_m2_c':'x52','price_m2_o':'x53','salary':'x54'}
 raw=list(csv.DictReader(RAW.open(encoding='utf-8-sig')))
@@ -32,6 +34,8 @@ for r in quality:
     d['rent_outside_burden']=100*d['rent_o']/d['salary'] if d['rent_o'] and d['salary'] else None
     d['purchase_multiple']=90*d['price_m2_c']/(12*d['salary']) if d['price_m2_c'] and d['salary'] else None
     d['rent_reduction_pct']=100*(1-d['rent_o']/d['rent_c']) if d['rent_o'] and d['rent_c'] else None
+    geo=COORDS.get(d['id'])
+    d.update(lat=float(geo['lat']) if geo else None,lon=float(geo['lon']) if geo else None,iso_n3=geo['iso_n3'] if geo else None)
     cities.append(d)
 matched=[d for d in cities if d['rent_burden'] is not None and d['purchase_multiple'] is not None]
 groups=defaultdict(list)
@@ -57,7 +61,7 @@ assert sum(d['buy_iqr_ratio']>d['rent_iqr_ratio'] for d in countries)==19
 outmatched=[d for d in cities if all(d[k] is not None for k in ['rent_burden','rent_outside_burden'])]
 assert len(outmatched)==922
 # Preserve extremes; no statistical trimming or imputation is performed.
-audit={'snapshot':'2022','raw_sha256':hashlib.sha256(RAW.read_bytes()).hexdigest(),'raw_rows':len(raw),'quality_rows':len(quality),'excluded_quality_rows':len(raw)-len(quality),'duplicate_city_country_keys':0,'missing_or_nonpositive_by_field':dict(excluded),'rent_complete':sum(d['rent_burden'] is not None for d in cities),'rent_buy_complete':len(matched),'centre_outside_complete':len(outmatched),'countries_plotted':len(countries),'cities_in_country_chart':sum(d['n'] for d in countries),'buy_wider_p90p10':sum(d['buy_spread']>d['rent_spread'] for d in countries),'buy_wider_p75p25':sum(d['buy_iqr_ratio']>d['rent_iqr_ratio'] for d in countries),'cases':cases,'canada':can,'checks':'All M6 reproduction assertions passed.'}
+audit={'snapshot':'2022','raw_sha256':hashlib.sha256(RAW.read_bytes()).hexdigest(),'raw_rows':len(raw),'quality_rows':len(quality),'excluded_quality_rows':len(raw)-len(quality),'duplicate_city_country_keys':0,'missing_or_nonpositive_by_field':dict(excluded),'rent_complete':sum(d['rent_burden'] is not None for d in cities),'rent_buy_complete':len(matched),'centre_outside_complete':len(outmatched),'countries_plotted':len(countries),'cities_in_country_chart':sum(d['n'] for d in countries),'buy_wider_p90p10':sum(d['buy_spread']>d['rent_spread'] for d in countries),'buy_wider_p75p25':sum(d['buy_iqr_ratio']>d['rent_iqr_ratio'] for d in countries),'cases':cases,'canada':can,'geocoded':sum(d['lat'] is not None for d in cities),'checks':'All M6 reproduction assertions passed.'}
 for name,data in [('cities',cities),('countries',countries),('audit',audit)]:
     (OUT/f'{name}.json').write_text(json.dumps(data,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
 with (OUT/'cities.csv').open('w',newline='') as f:

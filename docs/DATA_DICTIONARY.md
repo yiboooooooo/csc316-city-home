@@ -13,6 +13,8 @@ Source snapshot: 2022. Country and city labels are preserved from the team data,
 | rent_outside_burden | derived | 100 × rent_o / salary, percent |
 | purchase_multiple | derived | 90 × price_m2_c / (12 × salary), dimensionless multiple |
 | rent_reduction_pct | derived | 100 × (1 − rent_o / rent_c), percent |
+| lat, lon | GeoNames | Approximate city point (WGS84 degrees) from `data/reference/city_coords.csv`, used only for map placement |
+| iso_n3 | GeoNames | ISO 3166-1 numeric country code, used to join cities to world-atlas country shapes (Kosovo = 000) |
 
 The included kaggle_columns_2022.csv maps these aliases to the actual long CSV column names.
 
