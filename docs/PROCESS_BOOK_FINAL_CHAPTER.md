@@ -21,9 +21,9 @@
 
 | Area | Prototype 1 (M7) | Final | Why |
 |---|---|---|---|
-| Coordinated views | Two independent charts | Three linked views: map ↔ two-city comparison ↔ country spread | Course requirement; lets readers move from overview to a specific city and back |
-| Innovative view | "Rent peers" design draft only | Interactive world map with semantic zoom (see below) | [STATE WHY THE TEAM CHOSE THE MAP: e.g. TA feedback / test results / scope] |
-| Figure 1 heading | "Similar rent." | "Similar rent burden." | The comparison is about rent relative to salary, not equal dollar rents |
+| Coordinated views | Two independent charts | Six linked views: map ↔ two-city comparison, map ↔ country spread, map → shortlist, and three shortlist views sharing one selected city | Course requirement; lets readers move from overview to a specific city and back |
+| Innovative view | "Rent peers" design draft only | Interactive world map with semantic zoom (see below) | The M4 plan included a geographic view (HA2a); a map gives the overview the story lacked and is the natural hub for linking. The rent-peers design was also implemented (see Shortlist views). |
+| Figure 1 heading | "Similar rent." | "Same rent burden. Different future." | The comparison is about rent relative to salary, not equal dollar rents |
 | Figure 1 intro | Always described Tokyo/Chicago | Updates to describe the selected cities | Text no longer contradicts the chart after the reader explores |
 | Figure 2 | Country chosen from a dropdown | Also click a row; selection is shared with the map | Linked selection |
 | "Next in the prototype" drafts | Three static drafts (ranking, centre/outside, rent peers) | All three implemented as interactive views in a new "Your shortlist" section driven by one shared city picker | Completes the M4/M7 plan (map, ranking, country comparison, peers, centre/outside) |
@@ -56,7 +56,7 @@
 **Limitations:** country shades are medians of sampled cities, not national statistics. Some source values are extreme and probably reporting errors (e.g. Hargeysa 1,464×, Mogadishu 1,238×). They are kept as published and flagged in the side panel. Name-based geocoding chooses the most populous place with that name in the country.
 
 ### Shortlist views (implemented from the M7 drafts)
-- **Rent ranking** (from YS1 / M7 draft 1): a histogram of the active subset with the selected city marked and its percentile, plus a 12-row window of ranked lollipops around the city. It has a country filter and highest/lowest order. Ranks are within the active subset, and the denominator is always shown.
+- **Rent ranking** (from YS1 / M7 draft 1): a histogram of the active subset with the selected city marked and its percentile, plus a 10-row window of ranked lollipops around the city. It has a country filter and highest/lowest order. Ranks are within the active subset, and the denominator is always shown.
 - **Rent peers** (from HA3 → HA3-R → M7 novel-view draft): implements the M7 rule exactly. It uses the 901 complete cities, excludes the selected city, keeps cities within ±tolerance percentage points (slider 1–10, default 5), sorts by absolute difference with ties broken by ID, and shows up to six. Aligned rows show the signed rent difference (left) and the purchase multiple (right, with a reference line at the selected city). Clicking a peer re-centres the view on it.
 - **Centre vs outside** (from HA4 / M7 draft 2): dumbbells of centre (filled) vs outside-centre (hollow) rent burden on one % axis, with a 50% reference line. It defaults to the selected city's country and offers sort by centre rent / biggest saving / A–Z. Exceptions where outside costs more are drawn in orange and labelled. The side panel adds dataset context: outside rent is lower in 898 of 922 cities, with a median saving of 24.4%; of 343 cities above 50%, 156 stay above it outside.
 - **Not built:** the M4 price-to-income vs mortgage scatterplot (XR3) and the historical animation (YS4). The 2022 dataset has no mortgage or time-series fields.
