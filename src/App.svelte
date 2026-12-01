@@ -9,7 +9,7 @@
    *   03 World map (lib/WorldMap.svelte): the innovative view, with semantic zoom
    *   04 Shortlist (lib/RentRanking, RentPeers, CentreOutside), all driven by one shared city
    *   05 Takeaway, then method notes and credits
-   * Hero: lib/HeroScatter.svelte. Inline A-vs-B panels: lib/ComparePanel.svelte (same state as Figure 1).
+   * Inline A-vs-B panels: lib/ComparePanel.svelte (same state as Figure 1).
    * Data: public/data/*.json, produced by scripts/prepare_data.py.
    */
   import { onMount } from 'svelte';
@@ -23,7 +23,6 @@
   import CentreOutside from './lib/CentreOutside.svelte';
   import Tip from './lib/Tip.svelte';
   import ComparePanel from './lib/ComparePanel.svelte';
-  import HeroScatter from './lib/HeroScatter.svelte';
   import CountUp from './lib/CountUp.svelte';
   import { reveal, reducedMotion } from './lib/reveal.js';
   import { showTip, hideTip } from './lib/tip.svelte.js';
@@ -41,7 +40,7 @@
   let first = $state('Japan|Tokyo'), second = $state('United States|Chicago');  // Figure 1 (map can set)
   let selectedCountry = $state('Canada');                                       // Figure 2 ↔ map
   let focusCity = $state('Canada|Toronto'), cityQuery = $state('');             // shortlist ↔ map
-  let revealed = $state(false), order = $state('gap');
+  let revealed = $state(false), order = $state('buy');
 
   const f1 = format('.1f'), f2 = format('.2f'), money = format(',.0f');
   const source = 'https://github.com/yiboooooooo/numbeo-scraper/blob/main/data/kaggle_cost_of_living_2022.csv';
@@ -78,11 +77,14 @@
   const short = s => s.length > 14 ? s.slice(0, 13) + '…' : s;
 
   // ---- Figure 2 ----
+  // Two side-by-side charts (buying spread | renting spread) share one row order and one x-scale,
+  // so a country lines up across both and bar lengths are directly comparable.
   const sorted = $derived([...countries].sort((a, b) => order === 'name' ? a.country.localeCompare(b.country)
-    : order === 'buy' ? b.buy_spread - a.buy_spread : (b.buy_spread - b.rent_spread) - (a.buy_spread - a.rent_spread)));
-  const RH = 32;
-  const spreadX = $derived(scaleLinear().domain([1, Math.max(5, max(countries, d => Math.max(d.rent_spread, d.buy_spread)) || 5)]).nice().range([230, 680]));
-  const rowY = $derived(scaleBand().domain(sorted.map(d => d.country)).range([40, 40 + sorted.length * RH]));
+    : order === 'rent' ? b.rent_spread - a.rent_spread : b.buy_spread - a.buy_spread));
+  const RH = 30, SW = 420, SX0 = 132, SX1 = 360;
+  const spreadX = $derived(scaleLinear().domain([1, Math.max(5, max(countries, d => Math.max(d.rent_spread, d.buy_spread)) || 5)]).nice().range([SX0, SX1]));
+  const rowY = $derived(scaleBand().domain(sorted.map(d => d.country)).range([34, 34 + sorted.length * RH]));
+  const SPREADS = [['buy_spread', 'Buying spread', 'Price ÷ salary, P90 ÷ P10', C.buy, 'buy'], ['rent_spread', 'Renting spread', 'Rent ÷ salary, P90 ÷ P10', C.rent, 'rent']];
   const chosen = $derived(countries.find(d => d.country === selectedCountry));
 
   // ---- shortlist ----
@@ -142,13 +144,6 @@
             <a class="btn" href="#comparison">Start the story <span aria-hidden="true">↓</span></a>
             <a class="btn ghost" href="#map">Jump to the map</a>
           </div>
-        </div>
-        <div class="card hero-viz">
-          <div class="hv-top">
-            <span class="hv-title">Similar rent, very different buying</span>
-            <span class="hv-key"><i style:background={C.ink}></i>Tokyo · Chicago</span>
-          </div>
-          <HeroScatter {cities}/>
         </div>
       </div>
       <div class="stats">
@@ -259,32 +254,35 @@
 
         <article class="card chart">
           <div class="chart-top">
-            <div class="key"><span><i style="background:var(--rent);border-radius:50%"></i>Renting</span><span><i style="background:var(--buy);border-radius:2px"></i>Buying</span></div>
+            <span class="small">Same countries, same scale. Longer bar = cities differ more.</span>
             <div class="seg" role="radiogroup" aria-label="Sort countries">
-              {#each [['gap', 'Biggest gap'], ['buy', 'Buying spread'], ['name', 'A–Z']] as [k, l]}<button role="radio" aria-checked={order === k} class:on={order === k} onclick={() => order = k}>{l}</button>{/each}
+              {#each [['buy', 'Buying spread'], ['rent', 'Renting spread'], ['name', 'A–Z']] as [k, l]}<button role="radio" aria-checked={order === k} class:on={order === k} onclick={() => order = k}>{l}</button>{/each}
             </div>
           </div>
           <div class="scroll-x">
-            <svg class="wide" viewBox={`0 0 760 ${sorted.length * RH + 80}`} role="img" aria-label="Within-country spread of rent burden and purchase multiple for 22 countries">
-              <text x="12" y="22" class="tick">Country</text><text x="196" y="22" text-anchor="end" class="tick">Cities</text><text x="748" y="22" text-anchor="end" class="tick">Rent / Buy</text>
-              {#each spreadX.ticks(6) as t}<line x1={spreadX(t)} x2={spreadX(t)} y1="34" y2={sorted.length * RH + 44} class="gridline"/><text x={spreadX(t)} y={sorted.length * RH + 62} text-anchor="middle" class="tick">{t}×</text>{/each}
-              {#each sorted as d (d.country)}
-                {@const y = rowY(d.country) + RH / 2}
-                {@const sel = d.country === selectedCountry}
-                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (keyboard users use the Country dropdown) -->
-                <g class="row" class:sel role="graphics-symbol" style:transform={`translate(0px, ${y}px)`} onclick={() => selectedCountry = d.country}
-                  onpointermove={e => showTip(e, d.country, [`${d.n} matched cities`, `Renting spread <b>${f2(d.rent_spread)}×</b>`, `Buying spread <b>${f2(d.buy_spread)}×</b>`])} onpointerleave={hideTip}>
-                  <rect class="row-bg" x="0" y={-RH / 2} width="760" height={RH} rx="8" fill={sel ? C.hl : 'transparent'}/>
-                  <text x="12" y="4.5" font-size="13.5" font-weight={sel ? 650 : 450}>{d.country}</text>
-                  <text x="196" y="4.5" text-anchor="end" class="tick">{d.n}</text>
-                  <line x1={spreadX(d.rent_spread)} x2={spreadX(d.buy_spread)} y1="0" y2="0" stroke={sel ? '#98a2b3' : '#d0d5dd'} stroke-width="2.5"/>
-                  <circle cx={spreadX(d.rent_spread)} cy="0" r="6" fill={C.rent}/>
-                  <rect x={spreadX(d.buy_spread) - 6} y="-6" width="12" height="12" rx="2" fill={C.buy}/>
-                  <text x="748" y="4.5" text-anchor="end" class="tick">{f2(d.rent_spread)} / {f2(d.buy_spread)}</text>
-                </g>
+            <div class="spread-pair">
+              {#each SPREADS as [field, title, sub, col, k]}
+                <figure class="spread-fig">
+                  <figcaption><span class="tag {k}">{title}</span><span class="small">{sub}</span></figcaption>
+                  <svg viewBox={`0 0 ${SW} ${sorted.length * RH + 66}`} role="img" aria-label={`${title} for ${sorted.length} countries`}>
+                    {#each spreadX.ticks(5) as t}<line x1={spreadX(t)} x2={spreadX(t)} y1="26" y2={sorted.length * RH + 38} class="gridline"/><text x={spreadX(t)} y={sorted.length * RH + 56} text-anchor="middle" class="tick">{t}×</text>{/each}
+                    <text x="8" y="16" class="tick">Country</text><text x={SW - 6} y="16" text-anchor="end" class="tick">Spread</text>
+                    {#each sorted as d (d.country)}
+                      {@const y = rowY(d.country) + RH / 2}
+                      {@const sel = d.country === selectedCountry}
+                      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (keyboard users use the Country dropdown) -->
+                      <g class="row" class:sel role="graphics-symbol" style:transform={`translate(0px, ${y}px)`} onclick={() => selectedCountry = d.country}
+                        onpointermove={e => showTip(e, d.country, [`${d.n} matched cities`, `${title} <b>${f2(d[field])}×</b>`, field === 'buy_spread' ? `Renting spread ${f2(d.rent_spread)}×` : `Buying spread ${f2(d.buy_spread)}×`])} onpointerleave={hideTip}>
+                        <rect class="row-bg" x="0" y={-RH / 2} width={SW} height={RH} rx="7" fill={sel ? C.hl : 'transparent'}/>
+                        <text x="8" y="4.5" font-size="13" font-weight={sel ? 650 : 450}>{d.country.length > 15 ? d.country.slice(0, 14) + '…' : d.country}</text>
+                        <rect class="spread-bar" x={SX0} y="-8" width={Math.max(2, spreadX(d[field]) - SX0)} height="16" rx="4" fill={col} opacity={sel ? 1 : .85}/>
+                        <text x={SW - 6} y="4.5" text-anchor="end" class="bar-num" font-weight={sel ? 650 : 550}>{f2(d[field])}×</text>
+                      </g>
+                    {/each}
+                  </svg>
+                </figure>
               {/each}
-              <text x="455" y={sorted.length * RH + 78} text-anchor="middle" class="tick">Spread between cities (P90 ÷ P10)</text>
-            </svg>
+            </div>
           </div>
           <div class="foot">
             <span class="small">Countries with ≥10 matched cities. With P75 ÷ P25 instead, the pattern holds in 19 of 22.</span>

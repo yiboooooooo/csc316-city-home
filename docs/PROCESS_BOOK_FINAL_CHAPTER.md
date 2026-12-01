@@ -25,7 +25,7 @@
 | Innovative view | "Rent peers" design draft only | Interactive world map with semantic zoom (see below) | The M4 plan included a geographic view (HA2a); a map gives the overview the story lacked and is the natural hub for linking. The rent-peers design was also implemented (see Shortlist views). |
 | Figure 1 heading | "Similar rent." | "Same rent burden. Different future." | The comparison is about rent relative to salary, not equal dollar rents |
 | Figure 1 intro | Always described Tokyo/Chicago | Updates to describe the selected cities | Text no longer contradicts the chart after the reader explores |
-| Figure 2 | Country chosen from a dropdown | Also click a row; selection is shared with the map | Linked selection |
+| Figure 2 | One combined chart (rent dot + buy square per country), sortable by the gap between spreads | Two side-by-side bar charts (buying spread, renting spread) with the same row order and the same scale; sort by buying, renting or A–Z; click a row; selection shared with the map | Easier to read each measure on its own while still comparing them row by row; the spread-of-spreads sort was dropped as hard to interpret |
 | "Next in the prototype" drafts | Three static drafts (ranking, centre/outside, rent peers) | All three implemented as interactive views in a new "Your shortlist" section driven by one shared city picker | Completes the M4/M7 plan (map, ranking, country comparison, peers, centre/outside) |
 | Credits | Source link only | Authors in the header and footer; a "Sources and credits" note (Numbeo/Kaggle, GeoNames, Natural Earth) | Rubric: data sources and authors clearly identified |
 | Deployment | Local only | Public on GitHub Pages: https://yiboooooooo.github.io/csc316-city-home/ (auto-deploys on push) | Public website requirement |
@@ -61,15 +61,11 @@
 - **Centre vs outside** (from HA4 / M7 draft 2): dumbbells of centre (filled) vs outside-centre (hollow) rent burden on one % axis, with a 50% reference line. It defaults to the selected city's country and offers sort by centre rent / biggest saving / A–Z. Exceptions where outside costs more are drawn in orange and labelled. The side panel adds dataset context: outside rent is lower in 898 of 922 cities, with a median saving of 24.4%; of 343 cities above 50%, 156 stay above it outside.
 - **Not built:** the M4 price-to-income vs mortgage scatterplot (XR3) and the historical animation (YS4). The 2022 dataset has no mortgage or time-series fields.
 
-### Hero visualization
-The page opens with a live scatterplot of all 901 complete cities (x = rent burden, y = purchase multiple, both log scales). A shaded band marks cities whose rent burden is 36–44% (189 cities), and Tokyo and Chicago are labelled with a bracket showing the 4.4× buying gap. It states the main message visually before any scrolling. Extreme values are pinned to the plot edges and counted.
-
 ### Visual redesign for the final version
 - **One colour system across all views:** blue always means renting and orange always means buying. In Figure 1, city A is the full colour and city B a lighter tint of the same colour, so the panels never use a third colour scheme.
 - **Shorter copy:** text was cut so that each section has one headline and one sentence. Caveats moved to hover tooltips and the Method section.
 - **Consistent interaction:** every chart has hover tooltips with exact values (bars, rows, histogram bins, map countries and cities). The rent histogram is clickable, and dragging on it filters the ranking to a rent range. Rows animate to new positions, and arrow keys move through the lists.
-- **Rent twins scatter:** the peers view adds a scatter of all 901 cities with a band showing ±tolerance around the selected city, the six peers in orange; clicking a dot re-centres the view.
-- **Centre vs outside:** a toggle between percentage points and % saving, plus a small savings histogram for the selected country.
+- **Centre vs outside:** a toggle between percentage points and % saving, and the median saving for the selected country.
 - Typography is Inter, with card-based layout, pill controls and a sticky navigation bar. The layout is responsive, and charts scroll inside their cards on phones.
 
 ### Testing (think-aloud)

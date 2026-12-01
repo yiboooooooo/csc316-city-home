@@ -3,13 +3,12 @@
   Dumbbell rows: filled dot = centre one-bedroom rent / salary, hollow dot = outside-centre rent / salary,
   both on one zero-based % axis (same city salary for both). Exceptions where outside costs more are
   drawn in the "buy" orange, not hidden. Rows glide when sorting or paging; the axis eases between windows.
-  The aside shows the distribution of savings across the active country (points of salary or % of rent),
-  with the focus city marked. Hover anything for details; click a row or bar to select a city.
+  The aside shows the selected city's saving and the median saving across the active country (points of salary or % of rent). Hover anything for details; click a row or bar to select a city.
   Keyboard: arrow keys / Page Up / Page Down / Home / End move the shared focus city through the list.
   Props: cities (array), focusId (bindable, shared with the other shortlist views).
 -->
 <script>
-  import { scaleLinear, max, median, bin, format } from 'd3';
+  import { scaleLinear, max, median, format } from 'd3';
   import { tick } from 'svelte';
   import { fade } from 'svelte/transition';
   import { showTip, hideTip } from './tip.svelte.js';
@@ -60,29 +59,8 @@
   const tabId = $derived(idx >= start && idx < start + ROWS ? focusId : list[start]?.id);
   let rowEls = {};
 
-  // ---- savings distribution for the active country ----
-  const DOM = { pts: [-10, 50, 2.5], pct: [-20, 80, 5] };
-  const HW = 240, HH = 106, HB = 70;
-  const dist = $derived.by(() => {
-    const [a, z, step] = DOM[unit];
-    const th = []; for (let t = a; t < z - 1e-9; t += step) th.push(t);
-    return bin().value(d => clamp(save(d), a, z - 1e-6)).domain([a, z]).thresholds(th)(list);
-  });
-  const hxs = $derived(scaleLinear().domain(DOM[unit].slice(0, 2)).range([4, HW - 4]));
-  const dh = tweened(() => { const m = max(dist, b => b.length) || 1; return dist.map(b => (HB - 8) * b.length / m); });
-  const fBin = $derived(focus && list.includes(focus) ? dist.findIndex(b => b.includes(focus)) : -1);
+  // ---- median saving for the active country (shown under the "Savings" title) ----
   const med = $derived(median(list, d => save(d)));
-  let hBin = $state(-1);
-  const edgeLbl = (b, i) => `${i === dist.length - 1 ? `${fs(b.x0)}+` : `${fs(b.x0)}–${fs(b.x1)}`}${unit === 'pts' ? ' pts' : '%'}`;
-  function distTip(e, b, i) {
-    hBin = i;
-    showTip(e, b.x1 <= 0 ? 'Outside costs more' : `Saves ${edgeLbl(b, i)}`, [`<b>${b.length}</b> of ${list.length} cities`, ...(b.length ? ['Click to jump'] : [])]);
-  }
-  function distClick(b) {
-    if (!b.length) return;
-    const m = (b.x0 + b.x1) / 2;
-    focusId = [...b].sort((p, q) => Math.abs(save(p) - m) - Math.abs(save(q) - m) || p.id.localeCompare(q.id))[0].id;
-  }
 
   const lower = $derived(all.filter(d => d.rent_outside_burden < d.rent_burden).length);
   function rowTip(e, d) {
@@ -188,30 +166,7 @@
         <p>{#if save(focus, 'pts') > 0}Moving out saves <strong>{unit === 'pts' ? `${f1(save(focus, 'pts'))} pts` : `${f1(focus.rent_reduction_pct)}%`}</strong>{unit === 'pts' ? ' of salary' : ' on rent'}.{:else}Outside isn't cheaper here.{/if}{#if focus.rent_outside_burden > 50}{' '}Still over half of salary.{/if}</p>
       {/if}
       <span class="vw-over">Savings · {countryNow === 'All' ? 'all countries' : short(countryNow, 18)}</span>
-      <svg viewBox={`0 0 ${HW} ${HH}`} class="vw-mini" role="img" aria-label={`Distribution of savings across ${list.length} cities; median ${med != null ? fmtSave(med) : 'n/a'}`}
-        onpointerleave={() => { hBin = -1; hideTip(); }}>
-        {#each dist as b, i}
-          {@const h = dh.current[i] ?? 0}
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <g onpointermove={e => distTip(e, b, i)} onclick={() => distClick(b)} style:cursor={b.length ? 'pointer' : 'default'}>
-            <rect x={hxs(b.x0)} width={hxs(b.x1) - hxs(b.x0)} y="0" height={HB} fill="transparent"/>
-            <rect x={hxs(b.x0) + 0.75} width={Math.max(0, hxs(b.x1) - hxs(b.x0) - 1.5)} y={HB - h} height={h} rx="1.5" class="vw-bar"
-              fill={i === fBin ? C.ink : b.x1 <= 0 ? (i === hBin ? C.buy : C.buySoft) : (i === hBin ? C.rent : C.rentSoft)}/>
-          </g>
-        {/each}
-        <line x1="4" x2={HW - 4} y1={HB + 0.5} y2={HB + 0.5} stroke={C.line}/>
-        <line x1={hxs(0)} x2={hxs(0)} y1="2" y2={HB + 4} stroke={C.faint} stroke-width="1"/>
-        {#if med != null}
-          {@const mx = hxs(clamp(med, ...DOM[unit].slice(0, 2)))}
-          <line x1={mx} x2={mx} y1="2" y2={HB} stroke={C.ink} stroke-dasharray="2 3" opacity=".55" pointer-events="none"/>
-          <text x={mx + (mx > HW - 70 ? -4 : 4)} y="9" text-anchor={mx > HW - 70 ? 'end' : 'start'} class="vw-tick" pointer-events="none">median {fmtSave(med)}</text>
-        {/if}
-        {#each unit === 'pts' ? [-10, 0, 20, 50] : [-20, 0, 40, 80] as t}
-          <text x={hxs(t)} y={HB + 15} text-anchor={t === DOM[unit][0] ? 'start' : t === DOM[unit][1] ? 'end' : 'middle'} class="vw-tick">{t > 0 ? '−' : t < 0 ? '+' : ''}{Math.abs(t)}</text>
-        {/each}
-        <text x="4" y={HH - 2} class="vw-tick">← costs more</text>
-        <text x={HW - 4} y={HH - 2} text-anchor="end" class="vw-tick">saves more →</text>
-      </svg>
+      {#if med != null}<p>Median saving <strong>{f1(Math.abs(med))}{unit === 'pts' ? ' pts' : '%'}</strong>{med < 0 ? ' (outside costs more)' : ''} across {list.length} {list.length === 1 ? 'city' : 'cities'}.</p>{/if}
       <p class="vw-note">Outside is cheaper in {lower} of {all.length} cities. Commuting excluded.</p>
     </aside>
   </div>
