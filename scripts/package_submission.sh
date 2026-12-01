@@ -6,7 +6,7 @@
 # Produces csc316-city-home-submission.zip in the repo root, laid out as:
 #   README.md         overview, how to view/run, libraries (scripts/submission/README.md)
 #   ProcessBook.pdf
-#   video/            the screencast + docs/VIDEO_SCRIPT.md
+#   video/            the screencast
 #   website/          a fresh production build (dist/)
 #   data/             raw/, reference/, cleaned/ (public/data) + DATA_DICTIONARY.md
 #   code/             every tracked source file except internal working notes (runnable on its own)
@@ -28,7 +28,6 @@ mkdir -p "$OUT"/{video,website,data/cleaned,code}
 cp scripts/submission/README.md "$OUT/README.md"
 cp "$PDF" "$OUT/ProcessBook.pdf"
 [ "$VIDEO" = "-" ] || cp "$VIDEO" "$OUT/video/"
-cp docs/VIDEO_SCRIPT.md "$OUT/video/storyboard-and-narration.md"
 
 cp -R dist/. "$OUT/website/"
 

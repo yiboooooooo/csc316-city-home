@@ -12,7 +12,7 @@ CSC316 final project by **Xuanang Ren, Yibo Sun and Harris Ahmed**. An interacti
 | Folder | Contents |
 |---|---|
 | `ProcessBook.pdf` | Process book: all milestones, the final design and the website link |
-| `video/` | The 2-minute narrated screencast and its storyboard |
+| `video/` | The 2-minute narrated screencast |
 | `website/` | The finished website, already built (see "View the website" below) |
 | `data/` | All data: the original dataset, city coordinates, the cleaned data the site uses, and `DATA_DICTIONARY.md` describing every field |
 | `code/` | The complete source code (Svelte + D3 site and Python data pipeline), runnable on its own |
