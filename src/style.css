@@ -37,9 +37,15 @@ h3 { font-size: 20px; letter-spacing: -0.02em; line-height: 1.25; }
 .sec-head { position: relative; }
 
 /* ---------- Motion: scroll reveal (lib/reveal.js adds .reveal only when motion is allowed) ---------- */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
-.reveal.in { opacity: 1; transform: none; }
-@media print { .reveal { opacity: 1 !important; transform: none !important; } }
+/* Visible by default; where scroll-driven animations exist, fade/slide in as each block enters view.
+   Pure CSS, so a throttled timer or missed observer can never leave content hidden. */
+@keyframes reveal-in { from { transform: translateY(24px); } to { transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+  }
+}
+@media print { .reveal { animation: none !important; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Controls ---------- */

@@ -40,13 +40,13 @@
 
 **Encodings**
 - *World scale:* each country is filled by the **median** of its sampled cities, using a six-class sequential colour scale. Class breaks are the city-level sextiles, so each class holds about one-sixth of cities. Buying uses a warm orange ramp and renting a cool blue ramp, so the two measures are never confused. Countries with only 1–2 sampled cities are drawn paler. Countries with no sampled cities are grey and labelled "no cities sampled" (not "cheap").
-- A blurred **kernel-density glow** (d3.contourDensity) shows where sampled cities cluster. It reveals the dataset's uneven coverage (dense in Europe and North America, sparse in Africa), so readers do not mistake coverage for affordability.
+- **Small neutral city dots** are shown even at world scale (Cities layer), so readers see how many cities each country and region contributes. They reveal the dataset's uneven coverage (dense in Europe and North America, sparse in Africa), so readers do not mistake coverage for affordability. (An earlier kernel-density layer was removed after review because it added clutter without adding information beyond the dots.)
 - *Zoomed in (semantic zoom):* countries turn neutral and each **city appears as a dot** coloured on the same scale by its own value. The colour "moves" from the country to the city. This shows the within-country variation that Figure 2 summarises with P90/P10.
 
-**Interactions:** Renting/Buying toggle; layer toggles (country medians, density, dots); city search; click a country to zoom to its cities (fitted to the cities, so Alaska or overseas territories don't shrink the view); pinch or ⌘/Ctrl-scroll to zoom and drag to pan; ordinary scrolling still scrolls the page; hover tooltips for countries and cities; side panel with country medians, its rank among countries with ≥3 cities, a dot strip and a ranked city list; "Compare as city A / B" sends a city to Figure 1.
+**Interactions:** Renting/Buying toggle; layer toggles (country medians, city dots); breadcrumb (World › Country › City) to step back out; keyboard zoom and pan; city search; click a country to zoom to its cities (fitted to the cities, so Alaska or overseas territories don't shrink the view); pinch or ⌘/Ctrl-scroll to zoom and drag to pan; ordinary scrolling still scrolls the page; hover tooltips for countries and cities; a full-width detail panel beneath the map (selected city, country medians with rank among countries with ≥3 cities and a dot strip, and a ranked city list); "Set as city A / B" opens an inline comparison panel directly under the map, without leaving the map.
 
 **Linked (coordinated) views**
-- Map → Figure 1: "Compare as city A/B" loads the city into the two-city comparison and scrolls to it. Figure 1's two cities are ringed on the map (dark ring = city A, grey ring = city B).
+- Map → Figure 1: "Set as city A/B" updates the shared A/B pair used by Figure 1 and shows an inline A-vs-B panel under the map (no page jump; an "Open full comparison" link goes to Figure 1 if wanted). Figure 1's two cities are ringed on the map (dark ring = city A, grey ring = city B).
 - Map ↔ Figure 2: selecting a country in either view selects it in the other. The map zooms to it and Figure 2 highlights its row. If the country has fewer than 10 matched cities, Figure 2 says so instead of silently ignoring it.
 
 **Why this design:** a single map of 900 dots at world scale is cluttered and overplotted in Europe. Showing country medians first and revealing cities only on zoom keeps the overview clean while keeping every city reachable. Labels are placed greedily with collision avoidance and limited to about 10 per view.
@@ -61,10 +61,15 @@
 - **Centre vs outside** (from HA4 / M7 draft 2): dumbbells of centre (filled) vs outside-centre (hollow) rent burden on one % axis, with a 50% reference line. It defaults to the selected city's country and offers sort by centre rent / biggest saving / A–Z. Exceptions where outside costs more are drawn in orange and labelled. The side panel adds dataset context: outside rent is lower in 898 of 922 cities, with a median saving of 24.4%; of 343 cities above 50%, 156 stay above it outside.
 - **Not built:** the M4 price-to-income vs mortgage scatterplot (XR3) and the historical animation (YS4). The 2022 dataset has no mortgage or time-series fields.
 
+### Hero visualization
+The page opens with a live scatterplot of all 901 complete cities (x = rent burden, y = purchase multiple, both log scales). A shaded band marks cities whose rent burden is 36–44% (189 cities), and Tokyo and Chicago are labelled with a bracket showing the 4.4× buying gap. It states the main message visually before any scrolling. Extreme values are pinned to the plot edges and counted.
+
 ### Visual redesign for the final version
 - **One colour system across all views:** blue always means renting and orange always means buying. In Figure 1, city A is the full colour and city B a lighter tint of the same colour, so the panels never use a third colour scheme.
 - **Shorter copy:** text was cut so that each section has one headline and one sentence. Caveats moved to hover tooltips and the Method section.
-- **Consistent interaction:** every chart has hover tooltips with exact values (bars, rows, histogram bins, map countries and cities). The rent histogram is clickable and jumps the ranking to that range.
+- **Consistent interaction:** every chart has hover tooltips with exact values (bars, rows, histogram bins, map countries and cities). The rent histogram is clickable, and dragging on it filters the ranking to a rent range. Rows animate to new positions, and arrow keys move through the lists.
+- **Rent twins scatter:** the peers view adds a scatter of all 901 cities with a band showing ±tolerance around the selected city, the six peers in orange; clicking a dot re-centres the view.
+- **Centre vs outside:** a toggle between percentage points and % saving, plus a small savings histogram for the selected country.
 - Typography is Inter, with card-based layout, pill controls and a sticky navigation bar. The layout is responsive, and charts scroll inside their cards on phones.
 
 ### Testing (think-aloud)
