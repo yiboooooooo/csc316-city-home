@@ -23,7 +23,9 @@ rm -rf "$OUT" "$OUT.zip"
 mkdir "$OUT"
 cp "$PDF" "$OUT/ProcessBook.pdf"
 [ "$VIDEO" = "-" ] || cp "$VIDEO" "$OUT/"
-git ls-files -z | xargs -0 -I{} rsync -R "{}" "$OUT/"   # every tracked file: code, data, docs
+# every tracked file (code, data, docs) except internal working notes
+git ls-files -z -- . ':!AGENTS.md' ':!docs/TEAM_HANDOFF.md' ':!docs/PROCESS_BOOK_FINAL_CHAPTER.md' ':!docs/Milestone7.md' ':!docs/screenshots' \
+  | xargs -0 -I{} rsync -R "{}" "$OUT/"
 cp -R dist "$OUT/dist"                                    # prebuilt site
 (cd "$OUT" && zip -qr "../$OUT.zip" .)
 rm -rf "$OUT"
